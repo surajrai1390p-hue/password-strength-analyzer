@@ -6,15 +6,11 @@
   <title>Password Strength Analyzer</title>
   <style>
     /* ── Reset & Base ── */
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f4ff;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -28,12 +24,12 @@
       border-radius: 16px;
       padding: 36px 32px;
       width: 100%;
-      max-width: 480px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.10);
+      max-width: 540px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
 
     h1 {
-      font-size: 24px;
+      font-size: 26px;
       color: #1a1a2e;
       margin-bottom: 6px;
     }
@@ -55,13 +51,13 @@
 
     .input-wrap {
       position: relative;
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     input[type="password"],
     input[type="text"] {
       width: 100%;
-      padding: 12px 44px 12px 14px;
+      padding: 12px 90px 12px 14px;
       font-size: 16px;
       border: 1.5px solid #ddd;
       border-radius: 10px;
@@ -72,51 +68,66 @@
       color: #1a1a2e;
     }
 
-    input:focus {
-      border-color: #4361ee;
-    }
+    input:focus { border-color: #4361ee; }
 
-    /* Eye toggle button */
-    .eye-btn {
+    .input-actions {
       position: absolute;
-      right: 12px;
+      right: 8px;
       top: 50%;
       transform: translateY(-50%);
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
       background: none;
       border: none;
       cursor: pointer;
-      font-size: 18px;
-      color: #aaa;
+      font-size: 16px;
+      color: #888;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
     }
+
+    .icon-btn:hover { background: #f0f0f0; }
 
     /* ── Strength Bar ── */
     .bar-container {
       display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      margin: 16px 0 8px;
     }
 
     .bar {
       flex: 1;
-      height: 6px;
+      height: 8px;
       border-radius: 4px;
       background: #e8e8e8;
       transition: background 0.3s;
     }
 
     .strength-text {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
-      margin-bottom: 20px;
+      margin-bottom: 4px;
       color: #aaa;
     }
+
+    .entropy-info {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .entropy-info span { font-weight: 600; }
 
     /* ── Checklist ── */
     .checklist {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 24px;
+      gap: 8px;
+      margin-bottom: 20px;
     }
 
     .check-item {
@@ -136,18 +147,89 @@
       background: #e6f9f3;
     }
 
-    .check-item .icon {
-      font-size: 15px;
+    .check-item.fail-critical {
+      color: #c92a2a;
+      background: #fff5f5;
+      font-weight: 600;
+    }
+
+    .check-item .icon { font-size: 14px; }
+
+    /* ── Warnings Panel ── */
+    .warnings {
+      background: #fff9e6;
+      border: 1px solid #ffd43b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #8a6d00;
+    }
+
+    .warnings .warning-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warnings ul {
+      list-style: none;
+      padding-left: 4px;
+    }
+
+    .warnings li {
+      padding: 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warnings.hidden { display: none; }
+
+    /* ── History Panel ── */
+    .history-section {
+      margin-bottom: 20px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff0f0;
+      border: 1px solid #ffc9c9;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: #c92a2a;
+    }
+
+    .history-item .pw-hash {
+      font-family: monospace;
+      letter-spacing: 1px;
+    }
+
+    .history-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #c92a2a;
+      font-size: 14px;
     }
 
     /* ── Suggestions ── */
     .section-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      color: #aaa;
+      color: #888;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .suggestion {
@@ -160,22 +242,27 @@
       border-radius: 10px;
       padding: 10px 14px;
       margin-bottom: 8px;
+      transition: transform 0.15s;
     }
+
+    .suggestion:hover { transform: translateX(2px); }
 
     .sug-left {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      flex: 1;
+      min-width: 0;
     }
 
     .sug-type {
       font-size: 11px;
-      color: #888;
+      color: #666;
     }
 
     .sug-pw {
       font-family: monospace;
-      font-size: 14px;
+      font-size: 13px;
       color: #1a1a2e;
       word-break: break-all;
     }
@@ -192,31 +279,94 @@
       transition: background 0.2s;
     }
 
-    .copy-btn:hover {
-      background: #3451d1;
+    .copy-btn:hover { background: #3451d1; }
+    .copy-btn.copied { background: #0d9e6e; }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: #f1f3f5;
+      border-radius: 10px;
+      padding: 4px;
     }
 
-    .copy-btn.copied {
-      background: #0d9e6e;
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s;
     }
 
-    /* ── Hidden helper ── */
-    .hidden {
-      display: none;
+    .tab.active {
+      background: white;
+      color: #1a1a2e;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .tab-content.hidden { display: none; }
+
+    /* ── Common Passwords List ── */
+    .info-box {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    .info-box strong { color: #1a1a2e; }
+
+    .hidden { display: none; }
+
+    .save-pw-btn {
+      width: 100%;
+      padding: 8px;
+      background: #fff;
+      border: 1.5px dashed #aaa;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #666;
+      margin-top: 6px;
+      transition: all 0.2s;
+    }
+
+    .save-pw-btn:hover {
+      background: #f0f4ff;
+      border-color: #4361ee;
+      color: #4361ee;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 11px;
+      color: #aaa;
     }
   </style>
 </head>
 <body>
 
 <div class="card">
-  <h1>🔐 Password Analyzer</h1>
-  <p class="subtitle">Check how strong your password is</p>
+  <h1>🔐 Password Strength Analyzer</h1>
+  <p class="subtitle">Real-time analysis · Entropy calculation · Uniqueness check</p>
 
   <!-- Input -->
   <label for="pwInput">Enter your password</label>
   <div class="input-wrap">
     <input type="password" id="pwInput" placeholder="Type your password here…" oninput="analyzePassword()" />
-    <button class="eye-btn" onclick="toggleVisibility()" id="eyeBtn">👁️</button>
+    <div class="input-actions">
+      <button class="icon-btn" onclick="toggleVisibility()" id="eyeBtn" title="Show/Hide">👁️</button>
+      <button class="icon-btn" onclick="clearInput()" title="Clear">✕</button>
+    </div>
   </div>
 
   <!-- Strength bar (4 segments) -->
@@ -227,237 +377,557 @@
     <div class="bar" id="bar4"></div>
   </div>
   <div class="strength-text" id="strengthText">Start typing to check strength</div>
+  <div class="entropy-info" id="entropyInfo"></div>
+
+  <!-- Warnings (pattern, common, reused) -->
+  <div class="warnings hidden" id="warningsPanel">
+    <div class="warning-title">⚠️ Security Warnings</div>
+    <ul id="warningsList"></ul>
+  </div>
+
+  <!-- Tabs: Checks | History -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('checks')">Complexity Checks</div>
+    <div class="tab" onclick="switchTab('history')">Password History</div>
+  </div>
 
   <!-- Checklist -->
-  <div class="checklist">
-    <div class="check-item" id="ck-length">
-      <span class="icon">⭕</span> 8+ characters
+  <div class="tab-content" id="tab-checks">
+    <div class="checklist">
+      <div class="check-item" id="ck-length"><span class="icon">⭕</span> 8+ characters</div>
+      <div class="check-item" id="ck-upper"><span class="icon">⭕</span> Uppercase (A-Z)</div>
+      <div class="check-item" id="ck-lower"><span class="icon">⭕</span> Lowercase (a-z)</div>
+      <div class="check-item" id="ck-number"><span class="icon">⭕</span> Number (0-9)</div>
+      <div class="check-item" id="ck-symbol"><span class="icon">⭕</span> Symbol (!@#$)</div>
+      <div class="check-item" id="ck-long"><span class="icon">⭕</span> 12+ characters</div>
+      <div class="check-item" id="ck-unique"><span class="icon">⭕</span> Not a common password</div>
+      <div class="check-item" id="ck-pattern"><span class="icon">⭕</span> No common patterns</div>
     </div>
-    <div class="check-item" id="ck-upper">
-      <span class="icon">⭕</span> Uppercase (A-Z)
+  </div>
+
+  <!-- History Tab -->
+  <div class="tab-content hidden" id="tab-history">
+    <div class="section-title">🗄️ Saved Password Hashes (LocalStorage)</div>
+    <div id="historyContainer">
+      <div class="info-box">
+        <strong>0 passwords</strong> stored locally. Saved hashes prevent reuse of old passwords — they're stored as SHA-256 hashes, never in plain text.
+      </div>
     </div>
-    <div class="check-item" id="ck-lower">
-      <span class="icon">⭕</span> Lowercase (a-z)
-    </div>
-    <div class="check-item" id="ck-number">
-      <span class="icon">⭕</span> Number (0-9)
-    </div>
-    <div class="check-item" id="ck-symbol">
-      <span class="icon">⭕</span> Symbol (!@#$)
-    </div>
-    <div class="check-item" id="ck-long">
-      <span class="icon">⭕</span> 12+ characters
-    </div>
+    <button class="save-pw-btn" onclick="saveCurrentPassword()">
+      💾 Save current password's hash to history
+    </button>
   </div>
 
   <!-- Suggestions -->
   <div id="suggestionsSection" class="hidden">
-    <div class="section-title">💡 Stronger alternatives</div>
+    <div class="section-title">💡 Stronger Alternatives</div>
     <div id="suggestionsContainer"></div>
   </div>
+
+  <footer>
+    Built for Summer Internship 2026 · Pure HTML/CSS/JS · Uses Web Crypto API for hashing
+  </footer>
 </div>
 
 <script>
-  // ── Toggle show/hide password ──
-  function toggleVisibility() {
-    var input = document.getElementById('pwInput');
-    var btn   = document.getElementById('eyeBtn');
+/* ════════════════════════════════════════════════════════
+   PASSWORD STRENGTH ANALYZER
+   ────────────────────────────────────────────────────────
+   Features:
+   • Length, complexity & uniqueness checks
+   • Pattern detection (sequences, repeats, keyboard patterns)
+   • Common-password database (top 100)
+   • Entropy calculation (bits)
+   • Crack-time estimation
+   • LocalStorage-based "database" of password hashes
+   • SHA-256 hashing via Web Crypto API
+   • Stronger password suggestions
+   ════════════════════════════════════════════════════════ */
 
-    if (input.type === 'password') {
-      input.type = 'text';
-      btn.textContent = '🙈';
-    } else {
-      input.type = 'password';
-      btn.textContent = '👁️';
+// ── Top 100 most common passwords (sample) ──
+var COMMON_PASSWORDS = [
+  "123456","password","12345678","qwerty","12345","123456789","letmein","1234567",
+  "football","iloveyou","admin","welcome","monkey","login","abc123","starwars",
+  "123123","dragon","passw0rd","master","hello","freedom","whatever","qazwsx",
+  "trustno1","654321","jordan23","harley","password1","robert","matthew","jordan",
+  "asshole","daniel","andrew","lakers","andrea","buster","soccer","hockey",
+  "killer","george","sexy","andrew","charlie","superman","asshole","fuckyou",
+  "dallas","jessica","panties","pepper","1111","austin","william","daniel",
+  "golfer","summer","heather","hammer","yankees","joshua","maggie","biteme",
+  "enter","ashley","thunder","cowboy","silver","richard","fucker","orange",
+  "merlin","michelle","corvette","bigdog","cheese","matthew","121212","patrick",
+  "richard","diamond","yellow","bigdog","secret","asdfgh","sparky","cowboy",
+  "camaro","anthony","matrix","falcon","iloveu","alex","winner","samson",
+  "q1w2e3r4t5","password123","passw0rd","p@ssw0rd","admin123","root","toor",
+  "guest","default","test","testing","welcome1","changeme"
+];
+
+// ── Keyboard pattern sequences ──
+var KEYBOARD_PATTERNS = [
+  "qwerty","qwertyu","asdfgh","asdfghj","zxcvbn","zxcvbnm",
+  "qwertyuiop","asdfghjkl","zxcvbnm,","1234567890","qazwsx",
+  "qaz","wsx","edc","rfv","tgb","yhn","ujm"
+];
+
+// ════════════════════════════════════════════════════════
+// CRYPTO: SHA-256 via Web Crypto API
+// ════════════════════════════════════════════════════════
+async function sha256(text) {
+  var encoder = new TextEncoder();
+  var data = encoder.encode(text);
+  var buffer = await crypto.subtle.digest('SHA-256', data);
+  var bytes = new Uint8Array(buffer);
+  var hex = '';
+  for (var i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+// Short display hash (first 12 chars)
+function shortHash(hex) {
+  return hex.substring(0, 6) + '…' + hex.substring(hex.length - 4);
+}
+
+// ════════════════════════════════════════════════════════
+// ENTROPY CALCULATION
+// ════════════════════════════════════════════════════════
+function calculateEntropy(pw) {
+  if (pw.length === 0) return 0;
+
+  // Determine character pool size
+  var pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26;
+  if (/[A-Z]/.test(pw)) pool += 26;
+  if (/[0-9]/.test(pw)) pool += 10;
+  if (/[^a-zA-Z0-9]/.test(pw)) pool += 33; // common symbols
+
+  if (pool === 0) return 0;
+
+  // Shannon-style: log2(pool^length) = length * log2(pool)
+  return pw.length * Math.log2(pool);
+}
+
+// Estimate time to crack at 1 billion guesses/sec
+function estimateCrackTime(entropy) {
+  // Average attempts = 2^(entropy-1)
+  var attempts = Math.pow(2, entropy - 1);
+  var guessesPerSecond = 1e10; // 10 billion/sec (modern offline attack)
+  var seconds = attempts / guessesPerSecond;
+
+  if (seconds < 1) return 'instantly';
+  if (seconds < 60) return Math.round(seconds) + ' seconds';
+  if (seconds < 3600) return Math.round(seconds / 60) + ' minutes';
+  if (seconds < 86400) return Math.round(seconds / 3600) + ' hours';
+  if (seconds < 31536000) return Math.round(seconds / 86400) + ' days';
+  if (seconds < 31536000 * 100) return Math.round(seconds / 31536000) + ' years';
+  if (seconds < 31536000 * 1e6) return Math.round(seconds / 31536000 / 1000) + 'K years';
+  if (seconds < 31536000 * 1e9) return Math.round(seconds / 31536000 / 1e6) + 'M years';
+  return Math.round(seconds / 31536000 / 1e9) + 'B years';
+}
+
+// ════════════════════════════════════════════════════════
+// PATTERN DETECTION
+// ════════════════════════════════════════════════════════
+function hasPatternIssues(pw) {
+  var issues = [];
+  var lower = pw.toLowerCase();
+
+  // Sequential characters (abc, 123)
+  for (var i = 0; i < pw.length - 2; i++) {
+    var c1 = pw.charCodeAt(i);
+    var c2 = pw.charCodeAt(i + 1);
+    var c3 = pw.charCodeAt(i + 2);
+    if (c2 === c1 + 1 && c3 === c2 + 1) {
+      issues.push('Contains sequential characters');
+      break;
     }
   }
 
-  // ── Main analysis function ──
-  function analyzePassword() {
-    var pw = document.getElementById('pwInput').value;
-
-    // If empty, reset everything
-    if (pw === '') {
-      resetAll();
-      return;
-    }
-
-    // Step 1: Check each rule
-    var hasLength  = pw.length >= 8;
-    var hasUpper   = /[A-Z]/.test(pw);
-    var hasLower   = /[a-z]/.test(pw);
-    var hasNumber  = /[0-9]/.test(pw);
-    var hasSymbol  = /[^a-zA-Z0-9]/.test(pw);
-    var hasLong    = pw.length >= 12;
-
-    // Step 2: Update checklist UI
-    updateCheck('ck-length', hasLength, '8+ characters');
-    updateCheck('ck-upper',  hasUpper,  'Uppercase (A-Z)');
-    updateCheck('ck-lower',  hasLower,  'Lowercase (a-z)');
-    updateCheck('ck-number', hasNumber, 'Number (0-9)');
-    updateCheck('ck-symbol', hasSymbol, 'Symbol (!@#$)');
-    updateCheck('ck-long',   hasLong,   '12+ characters');
-
-    // Step 3: Calculate score (0 to 4)
-    var score = 0;
-    if (hasLength) score++;
-    if (hasUpper && hasLower) score++;
-    if (hasNumber) score++;
-    if (hasSymbol) score++;
-    if (hasLong) score = Math.min(score + 1, 4);
-
-    // Step 4: Update the strength bar
-    updateStrengthBar(score);
-
-    // Step 5: Show suggested passwords
-    showSuggestions(pw);
+  // Repeated characters (aaa, 111)
+  if (/(.)\1{2,}/.test(pw)) {
+    issues.push('Contains repeated characters (3+ in a row)');
   }
 
-  // ── Update a single check item ──
-  function updateCheck(id, passed, label) {
-    var el = document.getElementById(id);
-    if (passed) {
-      el.className = 'check-item pass';
-      el.innerHTML = '<span class="icon">✅</span> ' + label;
-    } else {
-      el.className = 'check-item';
-      el.innerHTML = '<span class="icon">⭕</span> ' + label;
+  // Keyboard patterns
+  for (var j = 0; j < KEYBOARD_PATTERNS.length; j++) {
+    if (lower.indexOf(KEYBOARD_PATTERNS[j]) !== -1) {
+      issues.push('Contains keyboard pattern ("' + KEYBOARD_PATTERNS[j] + '")');
+      break;
     }
   }
 
-  // ── Update strength bar colors and label ──
-  function updateStrengthBar(score) {
-    // Colors for each strength level
-    var colors = ['#e63946', '#f4a261', '#2a9d8f', '#4361ee'];
-    var labels = ['Weak', 'Fair', 'Good', 'Strong'];
-
-    var color = colors[score - 1] || '#e8e8e8';
-    var label = score > 0 ? labels[score - 1] : 'Too short';
-
-    // Fill bars up to score
-    for (var i = 1; i <= 4; i++) {
-      var bar = document.getElementById('bar' + i);
-      bar.style.background = i <= score ? color : '#e8e8e8';
-    }
-
-    var strengthText = document.getElementById('strengthText');
-    strengthText.textContent = 'Strength: ' + label;
-    strengthText.style.color = score > 0 ? color : '#aaa';
+  // Year patterns (1900-2099)
+  if (/(19|20)\d{2}/.test(pw)) {
+    issues.push('Contains a year (e.g., birth year)');
   }
 
-  // ── Generate and display password suggestions ──
-  function showSuggestions(pw) {
-    var section = document.getElementById('suggestionsSection');
-    var container = document.getElementById('suggestionsContainer');
-
-    var suggestions = generateSuggestions(pw);
-
-    container.innerHTML = '';
-    suggestions.forEach(function(s, index) {
-      var div = document.createElement('div');
-      div.className = 'suggestion';
-      div.innerHTML =
-        '<div class="sug-left">' +
-          '<span class="sug-type">' + s.type + '</span>' +
-          '<span class="sug-pw">' + s.pw + '</span>' +
-        '</div>' +
-        '<button class="copy-btn" id="cpBtn' + index + '" onclick="copyText(\'' + s.pw + '\', ' + index + ')">Copy</button>';
-      container.appendChild(div);
-    });
-
-    section.classList.remove('hidden');
+  // Common substitutions only (like p@ssw0rd for password)
+  var deLeeted = lower
+    .replace(/@/g, 'a').replace(/3/g, 'e').replace(/0/g, 'o')
+    .replace(/1/g, 'i').replace(/\$/g, 's').replace(/7/g, 't');
+  if (COMMON_PASSWORDS.indexOf(deLeeted) !== -1) {
+    issues.push('Looks like a leet-speak version of a common password');
   }
 
-  // ── Generate 3 stronger password suggestions ──
-  function generateSuggestions(pw) {
-    var suggestions = [];
+  return issues;
+}
 
-    // 1. Passphrase — easy to remember, hard to crack
-    var words = ['maple', 'tiger', 'river', 'storm', 'pixel', 'noble', 'flame', 'cloud'];
-    var w1 = words[Math.floor(Math.random() * words.length)];
-    var w2 = words[Math.floor(Math.random() * words.length)];
-    var w3 = words[Math.floor(Math.random() * words.length)];
-    var num = Math.floor(Math.random() * 900) + 100;
-    suggestions.push({
-      type: '🔤 Passphrase (easy to remember)',
-      pw: w1 + '-' + w2 + '-' + w3 + num + '!'
-    });
+// ════════════════════════════════════════════════════════
+// HISTORY (LocalStorage "database")
+// ════════════════════════════════════════════════════════
+function getHistory() {
+  try {
+    var raw = localStorage.getItem('pw_history') || '[]';
+    return JSON.parse(raw);
+  } catch (e) {
+    return [];
+  }
+}
 
-    // 2. Random strong password — 16 characters
-    var chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%';
-    var random = '';
-    for (var i = 0; i < 16; i++) {
-      random += chars[Math.floor(Math.random() * chars.length)];
-    }
-    suggestions.push({
-      type: '🎲 Random strong (16 chars)',
-      pw: random
-    });
+function saveHistory(history) {
+  localStorage.setItem('pw_history', JSON.stringify(history));
+}
 
-    // 3. Enhanced version of user's own password
-    var enhanced = pw;
-    // Replace common letters with symbols (leet speak)
-    enhanced = enhanced.replace(/a/gi, '@');
-    enhanced = enhanced.replace(/e/gi, '3');
-    enhanced = enhanced.replace(/o/gi, '0');
-    // Make first letter uppercase
-    enhanced = enhanced.charAt(0).toUpperCase() + enhanced.slice(1);
-    // Add a number at end if no number present
-    if (!/[0-9]/.test(enhanced)) {
-      enhanced = enhanced + Math.floor(Math.random() * 90 + 10);
-    }
-    // Add symbol if no symbol present
-    if (!/[^a-zA-Z0-9]/.test(enhanced)) {
-      enhanced = enhanced + '#';
-    }
-    suggestions.push({
-      type: '✨ Enhanced version of yours',
-      pw: enhanced
-    });
+function isInHistory(hash) {
+  var history = getHistory();
+  for (var i = 0; i < history.length; i++) {
+    if (history[i].hash === hash) return true;
+  }
+  return false;
+}
 
-    return suggestions;
+async function saveCurrentPassword() {
+  var pw = document.getElementById('pwInput').value;
+  if (!pw) {
+    alert('Please enter a password first.');
+    return;
   }
 
-  // ── Copy password to clipboard ──
-  function copyText(text, index) {
-    navigator.clipboard.writeText(text).then(function() {
-      var btn = document.getElementById('cpBtn' + index);
-      btn.textContent = 'Copied!';
-      btn.className = 'copy-btn copied';
-      setTimeout(function() {
-        btn.textContent = 'Copy';
-        btn.className = 'copy-btn';
-      }, 2000);
-    });
+  var hash = await sha256(pw);
+  if (isInHistory(hash)) {
+    alert('This password is already in history.');
+    return;
   }
 
-  // ── Reset everything when input is empty ──
-  function resetAll() {
-    // Reset bars
-    for (var i = 1; i <= 4; i++) {
-      document.getElementById('bar' + i).style.background = '#e8e8e8';
-    }
-    // Reset strength text
-    var st = document.getElementById('strengthText');
-    st.textContent = 'Start typing to check strength';
-    st.style.color = '#aaa';
+  var history = getHistory();
+  history.push({
+    hash: hash,
+    createdAt: new Date().toISOString(),
+    strength: getCurrentStrength()
+  });
+  saveHistory(history);
+  renderHistory();
+  analyzePassword(); // re-run to update uniqueness check
+}
 
-    // Reset checks
-    var checks = [
-      { id: 'ck-length', label: '8+ characters' },
-      { id: 'ck-upper',  label: 'Uppercase (A-Z)' },
-      { id: 'ck-lower',  label: 'Lowercase (a-z)' },
-      { id: 'ck-number', label: 'Number (0-9)' },
-      { id: 'ck-symbol', label: 'Symbol (!@#$)' },
-      { id: 'ck-long',   label: '12+ characters' },
-    ];
-    checks.forEach(function(c) {
-      updateCheck(c.id, false, c.label);
-    });
+function removeFromHistory(hash) {
+  var history = getHistory().filter(function(h) { return h.hash !== hash; });
+  saveHistory(history);
+  renderHistory();
+  analyzePassword();
+}
 
-    // Hide suggestions
-    document.getElementById('suggestionsSection').classList.add('hidden');
+function clearHistory() {
+  if (confirm('Clear all stored password hashes? This cannot be undone.')) {
+    saveHistory([]);
+    renderHistory();
+    analyzePassword();
   }
+}
+
+function renderHistory() {
+  var history = getHistory();
+  var container = document.getElementById('historyContainer');
+
+  if (history.length === 0) {
+    container.innerHTML =
+      '<div class="info-box"><strong>0 passwords</strong> stored locally. ' +
+      'Saved hashes prevent reuse of old passwords — they\'re stored as SHA-256 hashes, never in plain text.</div>';
+    return;
+  }
+
+  var html = '<div class="info-box"><strong>' + history.length + '</strong> password hash(es) stored ' +
+             '<button onclick="clearHistory()" style="float:right;background:none;border:none;color:#c92a2a;cursor:pointer;font-size:11px;">Clear all</button></div>';
+
+  history.forEach(function(item) {
+    var date = new Date(item.createdAt).toLocaleDateString();
+    html += '<div class="history-item">' +
+              '<span><span class="pw-hash">' + shortHash(item.hash) + '</span> · ' + date + ' · ' + (item.strength || '?') + '</span>' +
+              '<button class="history-remove" onclick="removeFromHistory(\'' + item.hash + '\')" title="Remove">✕</button>' +
+            '</div>';
+  });
+  container.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════
+// UI HELPERS
+// ════════════════════════════════════════════════════════
+function toggleVisibility() {
+  var input = document.getElementById('pwInput');
+  var btn   = document.getElementById('eyeBtn');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁️';
+  }
+}
+
+function clearInput() {
+  document.getElementById('pwInput').value = '';
+  analyzePassword();
+  document.getElementById('pwInput').focus();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.tab-content').forEach(function(t) { t.classList.add('hidden'); });
+  document.querySelectorAll('.tab')['checks' === tab ? 0 : 1].classList.add('active');
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  if (tab === 'history') renderHistory();
+}
+
+function updateCheck(id, passed, label, isCritical) {
+  var el = document.getElementById(id);
+  if (passed) {
+    el.className = 'check-item pass';
+    el.innerHTML = '<span class="icon">✅</span> ' + label;
+  } else if (isCritical) {
+    el.className = 'check-item fail-critical';
+    el.innerHTML = '<span class="icon">❌</span> ' + label;
+  } else {
+    el.className = 'check-item';
+    el.innerHTML = '<span class="icon">⭕</span> ' + label;
+  }
+}
+
+var currentStrength = 'Too short';
+
+function getCurrentStrength() { return currentStrength; }
+
+function updateStrengthBar(score) {
+  var colors = ['#e63946', '#f4a261', '#2a9d8f', '#4361ee'];
+  var labels = ['Weak', 'Fair', 'Good', 'Strong'];
+  var color = colors[score - 1] || '#e8e8e8';
+  var label = score > 0 ? labels[score - 1] : 'Too short';
+  currentStrength = label;
+
+  for (var i = 1; i <= 4; i++) {
+    document.getElementById('bar' + i).style.background = i <= score ? color : '#e8e8e8';
+  }
+
+  var st = document.getElementById('strengthText');
+  st.textContent = 'Strength: ' + label;
+  st.style.color = score > 0 ? color : '#aaa';
+}
+
+// ════════════════════════════════════════════════════════
+// MAIN ANALYSIS (async to support hashing)
+// ════════════════════════════════════════════════════════
+async function analyzePassword() {
+  var pw = document.getElementById('pwInput').value;
+
+  if (pw === '') {
+    resetAll();
+    return;
+  }
+
+  // ── Rule checks ──
+  var hasLength  = pw.length >= 8;
+  var hasUpper   = /[A-Z]/.test(pw);
+  var hasLower   = /[a-z]/.test(pw);
+  var hasNumber  = /[0-9]/.test(pw);
+  var hasSymbol  = /[^a-zA-Z0-9]/.test(pw);
+  var hasLong    = pw.length >= 12;
+  var isCommon   = COMMON_PASSWORDS.indexOf(pw.toLowerCase()) !== -1;
+
+  // ── Pattern issues ──
+  var patternIssues = hasPatternIssues(pw);
+  var hasPattern = patternIssues.length === 0;
+
+  // ── History check (async) ──
+  var pwHash = await sha256(pw);
+  var inHistory = isInHistory(pwHash);
+
+  // Update checklist UI
+  updateCheck('ck-length',  hasLength,  '8+ characters',  !hasLength);
+  updateCheck('ck-upper',   hasUpper,   'Uppercase (A-Z)');
+  updateCheck('ck-lower',   hasLower,   'Lowercase (a-z)');
+  updateCheck('ck-number',  hasNumber,  'Number (0-9)');
+  updateCheck('ck-symbol',  hasSymbol,  'Symbol (!@#$)');
+  updateCheck('ck-long',    hasLong,    '12+ characters', false);
+  updateCheck('ck-unique',  !isCommon && !inHistory,
+              isCommon ? '⚠️ Is a common password' :
+              inHistory ? '⚠️ Used before (in history)' :
+              'Not a common password',
+              isCommon || inHistory);
+  updateCheck('ck-pattern', hasPattern, 'No common patterns', !hasPattern);
+
+  // ── Calculate score ──
+  var score = 0;
+  if (hasLength) score++;
+  if (hasUpper && hasLower) score++;
+  if (hasNumber) score++;
+  if (hasSymbol) score++;
+  if (hasLong) score = Math.min(score + 1, 4);
+
+  // Penalties
+  if (isCommon) score = 0;
+  if (inHistory) score = Math.max(0, score - 2);
+  if (!hasPattern && pw.length >= 6) score = Math.min(4, score); // no penalty if clean
+
+  // ── Update strength bar ──
+  updateStrengthBar(score);
+
+  // ── Entropy & crack time ──
+  var entropy = calculateEntropy(pw);
+  // Reduce entropy if common patterns exist
+  if (!hasPattern) entropy = entropy * 0.85;
+  if (isCommon) entropy = Math.min(entropy, 10);
+
+  var crackTime = estimateCrackTime(entropy);
+  var entropyColor = entropy < 28 ? '#e63946' : entropy < 40 ? '#f4a261' : entropy < 60 ? '#2a9d8f' : '#4361ee';
+
+  document.getElementById('entropyInfo').innerHTML =
+    '🔢 Entropy: <span style="color:' + entropyColor + '">' + entropy.toFixed(1) + ' bits</span> · ' +
+    '⏱️ Crack time: <span style="color:' + entropyColor + '">' + crackTime + '</span>';
+
+  // ── Show warnings ──
+  var allWarnings = [];
+  if (isCommon) allWarnings.push('This is one of the top 100 most common passwords — easily cracked');
+  if (inHistory) allWarnings.push('You\'ve used this password before — reuse increases risk');
+  if (patternIssues.length > 0) patternIssues.forEach(function(p) { allWarnings.push(p); });
+
+  var panel = document.getElementById('warningsPanel');
+  var list  = document.getElementById('warningsList');
+  if (allWarnings.length > 0) {
+    list.innerHTML = allWarnings.map(function(w) { return '<li>⚠️ ' + w + '</li>'; }).join('');
+    panel.classList.remove('hidden');
+  } else {
+    panel.classList.add('hidden');
+  }
+
+  // ── Show suggestions ──
+  showSuggestions(pw);
+}
+
+// ════════════════════════════════════════════════════════
+// PASSWORD SUGGESTIONS
+// ════════════════════════════════════════════════════════
+function generateSuggestions(pw) {
+  var suggestions = [];
+
+  // 1. Passphrase (memorable + strong)
+  var words = ['maple','tiger','river','storm','pixel','noble','flame','cloud',
+               'ocean','comet','spark','frost','quartz','raven','ember','crystal'];
+  var w1 = words[Math.floor(Math.random() * words.length)];
+  var w2 = words[Math.floor(Math.random() * words.length)];
+  var w3 = words[Math.floor(Math.random() * words.length)];
+  var num = Math.floor(Math.random() * 900) + 100;
+  suggestions.push({
+    type: '🔤 Passphrase (easy to remember)',
+    pw: w1 + '-' + w2 + '-' + w3 + num + '!'
+  });
+
+  // 2. Random 20-char strong
+  var chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*';
+  var random = '';
+  for (var i = 0; i < 20; i++) {
+    random += chars[Math.floor(Math.random() * chars.length)];
+  }
+  suggestions.push({ type: '🎲 Random 20-char (max strength)', pw: random });
+
+  // 3. Enhanced version of user's own password
+  var enhanced = pw;
+  enhanced = enhanced.replace(/a/gi, '@').replace(/e/gi, '3')
+                     .replace(/o/gi, '0').replace(/i/gi, '1')
+                     .replace(/s/gi, '$').replace(/t/gi, '7');
+  if (enhanced.charAt(0)) enhanced = enhanced.charAt(0).toUpperCase() + enhanced.slice(1);
+  if (!/[0-9]/.test(enhanced)) enhanced += Math.floor(Math.random() * 90 + 10);
+  if (!/[^a-zA-Z0-9]/.test(enhanced)) enhanced += '#';
+  // Pad to at least 14 chars
+  while (enhanced.length < 14) enhanced += chars[Math.floor(Math.random() * chars.length)];
+  suggestions.push({ type: '✨ Enhanced version of yours', pw: enhanced });
+
+  return suggestions;
+}
+
+function showSuggestions(pw) {
+  var section = document.getElementById('suggestionsSection');
+  var container = document.getElementById('suggestionsContainer');
+  var suggestions = generateSuggestions(pw);
+
+  container.innerHTML = '';
+  suggestions.forEach(function(s, index) {
+    var div = document.createElement('div');
+    div.className = 'suggestion';
+    // Use data-attribute to avoid quote-escaping issues
+    div.innerHTML =
+      '<div class="sug-left">' +
+        '<span class="sug-type">' + s.type + '</span>' +
+        '<span class="sug-pw">' + s.pw + '</span>' +
+      '</div>' +
+      '<button class="copy-btn" id="cpBtn' + index + '">Copy</button>';
+    div.querySelector('.copy-btn').onclick = function() { copyText(s.pw, index); };
+    container.appendChild(div);
+  });
+  section.classList.remove('hidden');
+}
+
+function copyText(text, index) {
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('cpBtn' + index);
+    btn.textContent = 'Copied!';
+    btn.className = 'copy-btn copied';
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.className = 'copy-btn';
+    }, 2000);
+  }).catch(function() {
+    // Fallback for non-HTTPS contexts
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// RESET
+// ════════════════════════════════════════════════════════
+function resetAll() {
+  for (var i = 1; i <= 4; i++) {
+    document.getElementById('bar' + i).style.background = '#e8e8e8';
+  }
+  var st = document.getElementById('strengthText');
+  st.textContent = 'Start typing to check strength';
+  st.style.color = '#aaa';
+  currentStrength = 'Too short';
+
+  document.getElementById('entropyInfo').textContent = '';
+  document.getElementById('warningsPanel').classList.add('hidden');
+
+  var checks = [
+    { id: 'ck-length',  label: '8+ characters' },
+    { id: 'ck-upper',   label: 'Uppercase (A-Z)' },
+    { id: 'ck-lower',   label: 'Lowercase (a-z)' },
+    { id: 'ck-number',  label: 'Number (0-9)' },
+    { id: 'ck-symbol',  label: 'Symbol (!@#$)' },
+    { id: 'ck-long',    label: '12+ characters' },
+    { id: 'ck-unique',  label: 'Not a common password' },
+    { id: 'ck-pattern', label: 'No common patterns' }
+  ];
+  checks.forEach(function(c) { updateCheck(c.id, false, c.label); });
+
+  document.getElementById('suggestionsSection').classList.add('hidden');
+}
+
+// Render history on load
+renderHistory();
 </script>
 
 </body>
